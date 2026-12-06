@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Windows&Draw CAM</title>
+<title>Windows Draw CAM</title>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{--red:#ff2a2a;--blue:#2b3bff;--yel:#d9e86a;--ink:#050505}
@@ -66,7 +66,7 @@ document.getElementById('go').onclick=async()=>{
     video.srcObject=s;await video.play();
     cv.width=video.videoWidth||1280;cv.height=video.videoHeight||720;
     hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'+f});
-    hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.5,minTrackingConfidence:.45});
+    hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.35,minTrackingConfidence:.35});
     hands.onResults(onHands);
     document.getElementById('start').classList.add('off');
     document.getElementById('bar').style.display='flex';
@@ -90,7 +90,7 @@ addEventListener('keydown',e=>{if(e.key==='s'||e.key==='S'||e.key===' '){e.preve
 function onHands(r){
   pts=[];pointer=null;peaceNow=false;const L=r.multiHandLandmarks||[];handsSeen=L.length;
   L.forEach((l,i)=>{
-    const d=(a,b)=>Math.hypot(l[a].x-l[b].x,l[a].y-l[b].y),size=d(0,9)||1,r=d(4,8)/size;
+    const d=(a,b)=>Math.hypot(l[a].x-l[b].x,l[a].y-l[b].y),size=Math.max(d(0,9),d(5,17),d(0,5))||1,r=d(4,8)/size;
     // pinch with hysteresis: closes under .52, releases above .75
     pinchSt[i]=r<(pinchSt[i]?0.75:0.52);
     if(pinchSt[i]){pts.push({x:1-(l[4].x+l[8].x)/2,y:(l[4].y+l[8].y)/2});return;}
